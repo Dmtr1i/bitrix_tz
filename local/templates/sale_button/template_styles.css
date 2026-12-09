@@ -1,0 +1,18 @@
+.sale_button {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	flex-direction: column;
+	padding: 45px;
+	margin: 0 0 15px 0;
+	background-color: red;
+	border-radius: 15px;
+}
+
+.sale_button > a {
+	text-decoration: none;
+	color: #000;
+	background-color: #FFFFFF;
+	padding: 15px;
+	border-radius: 15px;
+}

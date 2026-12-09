@@ -1,0 +1,10 @@
+.auth_required_message {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	flex-direction: column;
+	padding: 45px;
+	margin: 0 0 15px 0;
+	background-color: red;
+	border-radius: 15px;
+}

@@ -1,0 +1,14 @@
+.sale_block {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	flex-direction: column;
+}
+
+.sale_block > a {
+	text-decoration: none;
+	color: #000;
+	background-color: red;
+	padding: 15px;
+	border-radius: 15px;
+}
