@@ -1,4 +1,7 @@
 <?
+
+// Функции необходимые для работы
+
 use Bitrix\Iblock\IblockTable;
 use Bitrix\Main\Loader;
 
@@ -8,6 +11,7 @@ if (!Loader::includeModule('iblock')) {
 
 CModule::IncludeModule("iblock");
 
+// Создание уникального ключа
 function generate_key($lentgth = 10) {
 	$chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     $key = "";
@@ -18,17 +22,21 @@ function generate_key($lentgth = 10) {
 	return $key;
 }
 
+// Добавление кода в БД
 function register_code() {
 	global $USER;
 	$infoblock_id = get_infoblock_id();
 	
+	// Создание элемента
 	$el = new CIBlockElement;
 	$status = true;
 	$code = generate_key();
 	$discount = random_int(1, 50);
+	
+	// Заполнение полей
 	$arLoadProductArray = [
-		"IBLOCK_ID" => $infoblock_id, // ID инфоблока
-		"NAME"      => "Купон для пользователя " . $USER->GetID(), // Обязательное поле!
+		"IBLOCK_ID" => $infoblock_id,
+		"NAME"      => "Купон для пользователя " . $USER->GetID(),
         "ACTIVE"    => "Y",
         "PROPERTY_VALUES" => [
             "user_id" => $USER->GetID(),
@@ -36,6 +44,8 @@ function register_code() {
             "discount_value" => $discount,
         ]
 	];
+	
+	// Запись в БД
 	$productId = $el->Add($arLoadProductArray);
 	if ($productId) {
 		$data = ["message" => "Ваш купон на скидку $discount%: $code"];
@@ -46,16 +56,23 @@ function register_code() {
 	return ["status" => $status, "data" => $data];
 }
 
+// Получение кода
 function get_code() {
 	global $USER;
 	$infoblock_id = get_infoblock_id();
+	
+	// Фильтры для запроса к БД
 	$arFilter = [
 		"IBLOCK_ID" => $infoblock_id,
 		"PROPERTY_user_id" => intval($USER->GetID()),
 		">=DATE_CREATE" => date('d.m.Y H:i:s', time() - 1 * 3600),
 	];
+	
+	// Обращение к БД
 	$res = load_code_db($infoblock_id, $arFilter);
 	if ($res->SelectedRowsCount() == 0) {
+		
+		// Создание кода при его отсутствии
 		$data = register_code();
 	} else {
 		if ($ob = $res->GetNextElement()) {
@@ -67,6 +84,7 @@ function get_code() {
 	return $data;
 }
 
+// Получение кода из БД
 function load_code_db($infoblock_id, $arFilter) {
 	$arOrder = ["SORT" => "ASC", "ID" => "DESC"];
 	$arSelect = [
@@ -82,15 +100,20 @@ function load_code_db($infoblock_id, $arFilter) {
 	return $res;
 }
 
+// Проверка актуальности кода
 function check_discount($discount_code) {
 	global $USER;
 	$infoblock_id = get_infoblock_id();
+	
+	// Фильтры для запроса к БД
 	$arFilter = [
 		"IBLOCK_ID" => $infoblock_id,
 		"PROPERTY_user_id" => intval($USER->GetID()),
 		">=DATE_CREATE" => date('d.m.Y H:i:s', time() - 3 * 3600),
 		"PROPERTY_code" => $discount_code,
 	];
+	
+	// Запрос к БД
 	$res = load_code_db($infoblock_id, $arFilter);
 	if ($res->SelectedRowsCount() == 0) {
 		$data = ["status" => true, "data" => ["message" => "Скидка недоступна"]];
@@ -103,6 +126,7 @@ function check_discount($discount_code) {
 	return $data;
 }
 
+// Получение ID инфоблока
 function get_infoblock_id() {
 	$infoblock_id = IblockTable::resolveIdByCode('sale_code', 's1');
 	
@@ -119,19 +143,20 @@ function get_infoblock_id() {
 	return $infoblock_id;
 }
 
+// Создание инфоблока
 function create_infoblock() {
 	$iblock = new CIBlock;
 	
 	$arFields = [
-		'IBLOCK_TYPE_ID' => 'services',          // ID типа инфоблока (должен существовать)
+		'IBLOCK_TYPE_ID' => 'services',
 		'NAME'           => 'Коды скидок',
-		'CODE'           => 'sale_code',     // Символьный код, соответствующий вашему коду
-		'API_CODE'       => 'SaleCode',      // Рекомендуется для ORM в D7
+		'CODE'           => 'sale_code',
+		'API_CODE'       => 'SaleCode',
 		'ACTIVE'         => 'Y',
-		'LID'            => ['s1'],          // Привязка к сайту s1
-		'WORKFLOW'       => 'N',             // Отключить документооборот
+		'LID'            => ['s1'],
+		'WORKFLOW'       => 'N',
 		'GROUP_ID'       => [
-			2 => 'R',                        // Группа 2 (все пользователи) имеет права на чтение
+			2 => 'R',
 		],
 	];
 
@@ -141,6 +166,7 @@ function create_infoblock() {
 		return false;
 	}
 	
+	// Дополнительные свойства инфоблока
 	$properties = [
 		[
 			'NAME'          => 'ID пользователя',

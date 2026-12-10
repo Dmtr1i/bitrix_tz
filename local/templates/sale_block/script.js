@@ -1,3 +1,4 @@
+// Запрос к серверу для получения скидки
 function get_sale() {
 	BX.ajax({
 		url: "/local/requests_to_server/get_discount.php",
@@ -6,6 +7,8 @@ function get_sale() {
 		timeout: 30,
 		onsuccess: function(data) {
 			if (data.status) {
+				
+				// Отображение результата на странице
 				$("#sale_code").html(data.data.message);
 			} else {
 				console.error("Ошибка:", data.message);
@@ -18,6 +21,8 @@ function get_sale() {
 }
 
 BX.ready(() => {
+	
+	// Запрос к серверу для проверки скидки
 	$('#sale_check').on('submit', function (e) {
 		e.preventDefault();
 		BX.ajax({
@@ -28,7 +33,9 @@ BX.ready(() => {
 			timeout: 30,
 			onsuccess: function(data) {
 				if (data.status) {
-				$("#sale_code_result").html(data.data.message);
+				
+					// Отображение результата на странице
+					$("#sale_code_result").html(data.data.message);
 				} else {
 					console.error("Ошибка:", data.message);
 				}

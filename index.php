@@ -5,10 +5,12 @@ $APPLICATION->SetTitle("Интернет-магазин \"Одежда\"");
 use Bitrix\Main\Page\Asset;
 Asset::getInstance()->addCss("/local/templates/sale_button/template_styles.css");
 
+// Отображение кнопки при авторизации
 global $USER;
 if ($USER->IsAuthorized()) {
 	require($_SERVER["DOCUMENT_ROOT"]."/local/templates/sale_button/index.php");
 }
+
 if (IsModuleInstalled("advertising")):?>
 	<div class="mb-5">
 		<?$APPLICATION->IncludeComponent(
