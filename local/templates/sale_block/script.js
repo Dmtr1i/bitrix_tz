@@ -5,7 +5,6 @@ function get_sale() {
 		dataType: "json", // ожидаем JSON
 		timeout: 30,
 		onsuccess: function(data) {
-			console.log(data);
 			if (data.status) {
 				$("#sale_code").html(data.data.message);
 			} else {
@@ -17,3 +16,26 @@ function get_sale() {
 		}
 	});
 }
+
+BX.ready(() => {
+	$('#sale_check').on('submit', function (e) {
+		e.preventDefault();
+		BX.ajax({
+			url: "/local/requests_to_server/check_discount.php",
+			method: "POST",
+			dataType: "json", // ожидаем JSON
+			data: $("#sale_check").serialize(),
+			timeout: 30,
+			onsuccess: function(data) {
+				if (data.status) {
+				$("#sale_code_result").html(data.data.message);
+				} else {
+					console.error("Ошибка:", data.message);
+				}
+			},
+			onfailure: function(error) {
+				console.error("Ошибка:", error);
+			}
+		});
+	});
+});

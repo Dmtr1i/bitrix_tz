@@ -38,7 +38,13 @@ function register_code($infoblock_id) {
 }
 
 function get_code($infoblock_id) {
-	$res = load_code_db($infoblock_id);
+	global $USER;
+	$arFilter = [
+		"IBLOCK_ID" => $infoblock_id,
+		"PROPERTY_user_id" => intval($USER->GetID()),
+		">=DATE_CREATE" => date('d.m.Y H:i:s', time() - 1 * 3600),
+	];
+	$res = load_code_db($infoblock_id, $arFilter);
 	if ($res->SelectedRowsCount() == 0) {
 		$data = register_code($infoblock_id);
 	} else {
@@ -51,14 +57,8 @@ function get_code($infoblock_id) {
 	return $data;
 }
 
-function load_code_db($infoblock_id) {
-	global $USER;
+function load_code_db($infoblock_id, $arFilter) {
 	$arOrder = ["SORT" => "ASC", "ID" => "DESC"];
-	$arFilter = [
-		"IBLOCK_ID" => $infoblock_id,
-		"PROPERTY_user_id" => intval($USER->GetID()),
-		">=DATE_CREATE" => date('d.m.Y H:i:s', time() - 1 * 3600),
-	];
 	$arSelect = [
 		"ID",
 		"IBLOCK_ID",
@@ -70,4 +70,24 @@ function load_code_db($infoblock_id) {
 
 	$res = \CIBlockElement::GetList($arOrder, $arFilter, false, false, $arSelect);
 	return $res;
+}
+
+function check_discount($infoblock_id, $discount_code) {
+	global $USER;
+	$arFilter = [
+		"IBLOCK_ID" => $infoblock_id,
+		"PROPERTY_user_id" => intval($USER->GetID()),
+		">=DATE_CREATE" => date('d.m.Y H:i:s', time() - 3 * 3600),
+		"PROPERTY_code" => $discount_code,
+	];
+	$res = load_code_db($infoblock_id, $arFilter);
+	if ($res->SelectedRowsCount() == 0) {
+		$data = $data = ["status" => true, "data" => ["message" => "Скидка недоступна"]];
+	} else {
+		if ($ob = $res->GetNextElement()) {
+			$fields = $ob->GetFields();
+			$data = ["status" => true, "data" => ["message" => "Скидка ".$fields["PROPERTY_DISCOUNT_VALUE_VALUE"]."%"]];
+		}
+	}
+	return $data;
 }
