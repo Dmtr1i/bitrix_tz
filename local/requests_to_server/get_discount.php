@@ -1,18 +1,10 @@
 <?
 require($_SERVER["DOCUMENT_ROOT"]."/bitrix/modules/main/include/prolog_before.php");
 
+global $APPLICATION;
+
 if (is_null($_GET["userId"])) {
 	die();
-}
-
-function generate_key($lentgth = 10) {
-	$chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-    $key = "";
-
-    for ($i = 0; $i < $lentgth; $i++) {
-        $key .= $chars[random_int(0, strlen($chars) - 1)];
-    }
-	return $key;
 }
 
 CModule::IncludeModule("iblock");
@@ -64,6 +56,6 @@ if ($res->SelectedRowsCount() == 0) {
 		$data = ["message" => "error in code create"];
 	}
 } else {
-	$data = [];
+	$data = json_encode($res);
 }
 echo json_encode(["status" => $status, "data" => $data]);
