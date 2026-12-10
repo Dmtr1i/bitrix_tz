@@ -9,4 +9,4 @@ if (!$USER->IsAuthorized()) {
 	die();
 }
 
-echo json_encode(check_discount(4, $_POST["sale_code"]));
+echo json_encode(check_discount($_POST["sale_code"]));

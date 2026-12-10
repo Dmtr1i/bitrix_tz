@@ -1,4 +1,11 @@
 <?
+use Bitrix\Iblock\IblockTable;
+use Bitrix\Main\Loader;
+
+if (!Loader::includeModule('iblock')) {
+    die('iblock module not installed');
+}
+
 CModule::IncludeModule("iblock");
 
 function generate_key($lentgth = 10) {
@@ -11,8 +18,10 @@ function generate_key($lentgth = 10) {
 	return $key;
 }
 
-function register_code($infoblock_id) {
+function register_code() {
 	global $USER;
+	$infoblock_id = get_infoblock_id();
+	
 	$el = new CIBlockElement;
 	$status = true;
 	$code = generate_key();
@@ -37,8 +46,9 @@ function register_code($infoblock_id) {
 	return ["status" => $status, "data" => $data];
 }
 
-function get_code($infoblock_id) {
+function get_code() {
 	global $USER;
+	$infoblock_id = get_infoblock_id();
 	$arFilter = [
 		"IBLOCK_ID" => $infoblock_id,
 		"PROPERTY_user_id" => intval($USER->GetID()),
@@ -46,7 +56,7 @@ function get_code($infoblock_id) {
 	];
 	$res = load_code_db($infoblock_id, $arFilter);
 	if ($res->SelectedRowsCount() == 0) {
-		$data = register_code($infoblock_id);
+		$data = register_code();
 	} else {
 		if ($ob = $res->GetNextElement()) {
 			$fields = $ob->GetFields();
@@ -72,8 +82,9 @@ function load_code_db($infoblock_id, $arFilter) {
 	return $res;
 }
 
-function check_discount($infoblock_id, $discount_code) {
+function check_discount($discount_code) {
 	global $USER;
+	$infoblock_id = get_infoblock_id();
 	$arFilter = [
 		"IBLOCK_ID" => $infoblock_id,
 		"PROPERTY_user_id" => intval($USER->GetID()),
@@ -82,7 +93,7 @@ function check_discount($infoblock_id, $discount_code) {
 	];
 	$res = load_code_db($infoblock_id, $arFilter);
 	if ($res->SelectedRowsCount() == 0) {
-		$data = $data = ["status" => true, "data" => ["message" => "Скидка недоступна"]];
+		$data = ["status" => true, "data" => ["message" => "Скидка недоступна"]];
 	} else {
 		if ($ob = $res->GetNextElement()) {
 			$fields = $ob->GetFields();
@@ -90,4 +101,77 @@ function check_discount($infoblock_id, $discount_code) {
 		}
 	}
 	return $data;
+}
+
+function get_infoblock_id() {
+	$infoblock_id = IblockTable::resolveIdByCode('sale_code', 's1');
+	
+	if ($infoblock_id === null) {
+		if (!create_infoblock()) {
+            die("Ошибка создания инфоблока");
+        }
+        $infoblock_id = IblockTable::resolveIdByCode('sale_code', 's1');
+	}
+	
+	if ($infoblock_id === null) {
+        die("Ошибка получения инфоблока");
+    }
+	return $infoblock_id;
+}
+
+function create_infoblock() {
+	$iblock = new CIBlock;
+	
+	$arFields = [
+		'IBLOCK_TYPE_ID' => 'services',          // ID типа инфоблока (должен существовать)
+		'NAME'           => 'Коды скидок',
+		'CODE'           => 'sale_code',     // Символьный код, соответствующий вашему коду
+		'API_CODE'       => 'SaleCode',      // Рекомендуется для ORM в D7
+		'ACTIVE'         => 'Y',
+		'LID'            => ['s1'],          // Привязка к сайту s1
+		'WORKFLOW'       => 'N',             // Отключить документооборот
+		'GROUP_ID'       => [
+			2 => 'R',                        // Группа 2 (все пользователи) имеет права на чтение
+		],
+	];
+
+	$iblockId = $iblock->Add($arFields);
+
+	if (!$iblockId) {
+		return false;
+	}
+	
+	$properties = [
+		[
+			'NAME'          => 'ID пользователя',
+			'CODE'          => 'user_id',
+			'PROPERTY_TYPE' => 'N',
+			'SORT'          => 100,
+		],
+		[
+			'NAME'          => 'Код купона',
+			'CODE'          => 'code',
+			'PROPERTY_TYPE' => 'S',
+			'SORT'          => 200,
+		],
+		[
+			'NAME'          => 'Размер скидки',
+			'CODE'          => 'discount_value',
+			'PROPERTY_TYPE' => 'N',
+			'SORT'          => 300,
+		],
+	];
+
+	$ibp = new CIBlockProperty;
+
+	foreach ($properties as $propFields) {
+		$propFields['IBLOCK_ID'] = $iblockId;
+		$propId = $ibp->Add($propFields);
+		
+		if (!$propId) {
+			echo "Ошибка создания свойства {$propFields['CODE']}: " . $ibp->getLastError() . "<br>";
+		}
+	}
+	
+	return true;
 }

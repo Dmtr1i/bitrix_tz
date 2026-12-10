@@ -9,4 +9,4 @@ if (!$USER->IsAuthorized()) {
 	die();
 }
 
-echo json_encode(get_code(4));
+echo json_encode(get_code());
