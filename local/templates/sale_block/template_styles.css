@@ -3,6 +3,7 @@
 	justify-content: center;
 	align-items: center;
 	flex-direction: column;
+	margin: 50px 0;
 }
 
 .sale_block > a {
