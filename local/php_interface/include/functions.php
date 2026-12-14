@@ -30,7 +30,16 @@ function register_code() {
 	// Создание элемента
 	$el = new CIBlockElement;
 	$status = true;
-	$code = generate_key();
+	
+	// Создание уникального кода
+	do {
+		$code = generate_key();
+		$arFilter = [
+			"IBLOCK_ID" => $infoblock_id,
+			"PROPERTY_code" => $code,
+		];
+	} while (load_code_db($arFilter)->SelectedRowsCount() != 0);
+	
 	$discount = random_int(1, 50);
 	
 	// Заполнение полей
@@ -69,7 +78,7 @@ function get_code() {
 	];
 	
 	// Обращение к БД
-	$res = load_code_db($infoblock_id, $arFilter);
+	$res = load_code_db($arFilter);
 	if ($res->SelectedRowsCount() == 0) {
 		
 		// Создание кода при его отсутствии
@@ -85,7 +94,7 @@ function get_code() {
 }
 
 // Получение кода из БД
-function load_code_db($infoblock_id, $arFilter) {
+function load_code_db($arFilter) {
 	$arOrder = ["SORT" => "ASC", "ID" => "DESC"];
 	$arSelect = [
 		"ID",
@@ -114,7 +123,7 @@ function check_discount($discount_code) {
 	];
 	
 	// Запрос к БД
-	$res = load_code_db($infoblock_id, $arFilter);
+	$res = load_code_db($arFilter);
 	if ($res->SelectedRowsCount() == 0) {
 		$data = ["status" => true, "data" => ["message" => "Скидка недоступна"]];
 	} else {
